@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { BookOpenCheck, Pencil, Plus, RefreshCcw, Trash2 } from "lucide-react";
 import { useGrammarList, useUpdateGrammar, useDeleteGrammar } from "@hooks/useGrammar";
 import { useDebounce } from "@hooks/useDebounce";
+import { getApiErrorMessage } from "@utils/api-error";
 import { formatDateTime } from "@utils/date";
 import HeaderAdmin from "@organisms/Header/Admin";
 import SortableTableHeader from "@ui/SortableTableHeader";
@@ -40,15 +41,6 @@ interface PaginationMeta {
 interface GrammarListResponse {
     results?: GrammarItem[];
     pagination?: PaginationMeta;
-}
-
-interface ApiError {
-    message?: string;
-    response?: {
-        data?: {
-            message?: string;
-        };
-    };
 }
 
 const levelOptions: GrammarLevelValue[] = ["all", "N5", "N4", "N3", "N2", "N1"];
@@ -207,10 +199,7 @@ const GrammarManagementPage = () => {
     const getLevelClassName = (label: string) =>
         LEVEL_BADGE_STYLES[label] ?? "bg-muted text-muted-foreground border-border";
 
-    const errorMessage =
-        (error as ApiError | undefined)?.response?.data?.message ??
-        (error as ApiError | undefined)?.message ??
-        t("managerGrammar.fallbackError");
+    const errorMessage = getApiErrorMessage(error, t("managerGrammar.fallbackError"));
 
     const SkeletonRows = () => (
         <TableBody>
@@ -340,9 +329,9 @@ const GrammarManagementPage = () => {
                                             currentSort={sortDirection}
                                             onSort={(key) => handleSort(key as SortColumn)}
                                         />
-                                    <TableHead className="text-right w-36">
-                                        {t("managerGrammar.columns.actions", { defaultValue: "Thao tác" })}
-                                    </TableHead>
+                                        <TableHead className="text-right w-36">
+                                            {t("managerGrammar.columns.actions", { defaultValue: "Thao tác" })}
+                                        </TableHead>
                                     </TableRow>
                                 </TableHeader>
 
@@ -358,35 +347,35 @@ const GrammarManagementPage = () => {
                                                         {grammar.structure || grammar.title || "—"}
                                                     </TableCell>
                                                     <TableCell>
-                                                    <Badge
-                                                        variant="flat"
-                                                        className={`${LEVEL_BADGE_BASE_CLASS} ${getLevelClassName(levelLabel)}`}
-                                                    >
-                                                        {levelLabel}
-                                                    </Badge>
+                                                        <Badge
+                                                            variant="flat"
+                                                            className={`${LEVEL_BADGE_BASE_CLASS} ${getLevelClassName(levelLabel)}`}
+                                                        >
+                                                            {levelLabel}
+                                                        </Badge>
                                                     </TableCell>
                                                     <TableCell>{formatDateTime(grammar.createdAt)}</TableCell>
                                                     <TableCell>{formatDateTime(grammar.updatedAt)}</TableCell>
-                                                <TableCell className="text-right space-x-2">
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        className="h-8 w-8"
-                                                        onClick={() => openEditDialog(grammar)}
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-8 w-8 text-destructive"
-                                                        onClick={() => openDeleteDialog(grammar)}
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </TableCell>
+                                                    <TableCell className="text-right space-x-2">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="h-8 w-8"
+                                                            onClick={() => openEditDialog(grammar)}
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-8 w-8 text-destructive"
+                                                            onClick={() => openDeleteDialog(grammar)}
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </TableCell>
                                                 </TableRow>
                                             );
                                         })}
@@ -423,7 +412,9 @@ const GrammarManagementPage = () => {
             <Dialog open={Boolean(editingGrammar)} onOpenChange={(open) => (!open ? closeEditDialog() : null)}>
                 <DialogContent className="max-w-lg bg-white">
                     <DialogHeader>
-                        <DialogTitle>{t("managerGrammar.editTitle", { defaultValue: "Chỉnh sửa ngữ pháp" })}</DialogTitle>
+                        <DialogTitle>
+                            {t("managerGrammar.editTitle", { defaultValue: "Chỉnh sửa ngữ pháp" })}
+                        </DialogTitle>
                         <DialogDescription>
                             {t("managerGrammar.editSubtitle", { defaultValue: "Cập nhật cấu trúc và cấp độ" })}
                         </DialogDescription>
@@ -435,7 +426,9 @@ const GrammarManagementPage = () => {
                             </label>
                             <Input
                                 value={editForm.structure}
-                                onChange={(event) => setEditForm((prev) => ({ ...prev, structure: event.target.value }))}
+                                onChange={(event) =>
+                                    setEditForm((prev) => ({ ...prev, structure: event.target.value }))
+                                }
                                 placeholder={t("managerGrammar.structurePlaceholder", { defaultValue: "Ví dụ: ~です" })}
                                 autoFocus
                             />
@@ -447,7 +440,9 @@ const GrammarManagementPage = () => {
                             </label>
                             <Select
                                 value={editForm.level}
-                                onValueChange={(value) => setEditForm((prev) => ({ ...prev, level: value as GrammarLevelValue }))}
+                                onValueChange={(value) =>
+                                    setEditForm((prev) => ({ ...prev, level: value as GrammarLevelValue }))
+                                }
                             >
                                 <SelectTrigger>
                                     <SelectValue placeholder={t("managerGrammar.levelLabel")} />
@@ -468,15 +463,23 @@ const GrammarManagementPage = () => {
                             <Alert variant="destructive">
                                 <AlertTitle>{t("common.error")}</AlertTitle>
                                 <AlertDescription>
-                                    {(updateGrammar.error as ApiError | undefined)?.response?.data?.message ||
-                                        (updateGrammar.error as ApiError | undefined)?.message ||
-                                        t("updateGrammar.error.general", { defaultValue: "Có lỗi xảy ra khi cập nhật" })}
+                                    {getApiErrorMessage(
+                                        updateGrammar.error,
+                                        t("updateGrammar.error.general", {
+                                            defaultValue: "Có lỗi xảy ra khi cập nhật",
+                                        }),
+                                    )}
                                 </AlertDescription>
                             </Alert>
                         ) : null}
 
                         <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                            <Button type="button" variant="ghost" onClick={closeEditDialog} disabled={updateGrammar.isPending}>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={closeEditDialog}
+                                disabled={updateGrammar.isPending}
+                            >
                                 {t("common.cancel")}
                             </Button>
                             <Button type="submit" disabled={updateGrammar.isPending || !editForm.structure.trim()}>
@@ -509,7 +512,12 @@ const GrammarManagementPage = () => {
                         </p>
                     </div>
                     <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                        <Button type="button" variant="ghost" onClick={closeDeleteDialog} disabled={deleteGrammar.isPending}>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={closeDeleteDialog}
+                            disabled={deleteGrammar.isPending}
+                        >
                             {t("common.cancel")}
                         </Button>
                         <Button
@@ -530,4 +538,3 @@ const GrammarManagementPage = () => {
 };
 
 export default GrammarManagementPage;
-

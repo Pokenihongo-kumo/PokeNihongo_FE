@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@ui/Card";
 import { Button } from "@ui/Button";
 import { Input } from "@ui/Input";
@@ -18,6 +17,7 @@ import TabListLevelJLBT from "@organisms/TabListLevelJLBT";
 import DeleteConfirmVocabulary from "./components/DeleteConfirmVocabulary";
 import { useTranslation } from "react-i18next";
 import UpdateVocabularyDialog from "./components/UpdateVocabularyDialog";
+import { IVocabulary } from "@models/vocabulary";
 
 interface Vocabulary {
     isAddVocabularyDialogOpen: boolean;
@@ -38,8 +38,12 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
     const [sortBy, setSortBy] = useState<string | undefined>("createdAt");
     const [sort, setSort] = useState<"asc" | "desc" | undefined>("desc");
     const [vocabularyIdToDelete, setVocabularyIdToDelete] = useState<number | null>(null);
-    const [vocabularyToEdit, setVocabularyToEdit] = useState<MODELS.VocabularyForUpdate | null>(null);
-    const { data: vocabularies, isLoading } = useVocabularyList({
+    const [vocabularyToEdit, setVocabularyToEdit] = useState<IVocabulary | null>(null);
+    const {
+        data: vocabularies,
+        isLoading,
+        isError,
+    } = useVocabularyList({
         page: page,
         limit: itemsPerPage,
         search: debouncedSearchQuery,
@@ -49,23 +53,22 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
     });
     //--------------------------------End--------------------------------//
 
-
     /**
      * handle play audio
-     * @param audioUrl 
+     * @param audioUrl
      */
     const handlePlayAudio = (audioUrl: string) => {
         const audio = new Audio(audioUrl);
-        audio.play().catch(error => {
-            console.error('Error playing audio:', error);
+        audio.play().catch((error) => {
+            console.error("Error playing audio:", error);
         });
     };
     //--------------------------------End--------------------------------//
 
     /**
      * get type badge color
-     * @param type 
-     * @returns 
+     * @param type
+     * @returns
      */
     const getTypeBadgeColor = (type: string) => {
         switch (type) {
@@ -85,11 +88,10 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
     };
     //--------------------------------End--------------------------------//
 
-
     /**
      * get level badge color
-     * @param level 
-     * @returns 
+     * @param level
+     * @returns
      */
 
     //--------------------------------End--------------------------------//
@@ -101,7 +103,7 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
      */
     const toggleSort = (columnKey: string) => {
         if (sortBy === columnKey) {
-            setSort(prev => (prev === "asc" ? "desc" : "asc"));
+            setSort((prev) => (prev === "asc" ? "desc" : "asc"));
         } else {
             setSortBy(columnKey);
             setSort("asc");
@@ -117,13 +119,25 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
         <Table>
             <TableHeader>
                 <TableRow className="border-gray-200 hover:bg-gray-50">
-                    <TableHead className="text-gray-600 font-semibold">{t("vocabulary.listVocabulary.columns.wordJp")}</TableHead>
-                    <TableHead className="text-gray-600 font-semibold">{t("vocabulary.listVocabulary.columns.reading")}</TableHead>
-                    <TableHead className="text-gray-600 font-semibold">{t("vocabulary.listVocabulary.columns.wordType")}</TableHead>
-                    <TableHead className="text-gray-600 font-semibold">{t("vocabulary.listVocabulary.columns.level")}</TableHead>
-                    <TableHead className="text-gray-600 font-semibold">{t("vocabulary.listVocabulary.columns.media")}</TableHead>
+                    <TableHead className="text-gray-600 font-semibold">
+                        {t("vocabulary.listVocabulary.columns.wordJp")}
+                    </TableHead>
+                    <TableHead className="text-gray-600 font-semibold">
+                        {t("vocabulary.listVocabulary.columns.reading")}
+                    </TableHead>
+                    <TableHead className="text-gray-600 font-semibold">
+                        {t("vocabulary.listVocabulary.columns.wordType")}
+                    </TableHead>
+                    <TableHead className="text-gray-600 font-semibold">
+                        {t("vocabulary.listVocabulary.columns.level")}
+                    </TableHead>
+                    <TableHead className="text-gray-600 font-semibold">
+                        {t("vocabulary.listVocabulary.columns.media")}
+                    </TableHead>
                     <TableHead>
-                        <div className="text-center font-semibold text-gray-600">{t("vocabulary.listVocabulary.columns.actions")}</div>
+                        <div className="text-center font-semibold text-gray-600">
+                            {t("vocabulary.listVocabulary.columns.actions")}
+                        </div>
                     </TableHead>
                 </TableRow>
             </TableHeader>
@@ -161,7 +175,9 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
         <Card className="bg-white shadow-lg">
             <CardHeader className="pb-0">
                 <div className="flex items-center justify-between mt-2">
-                    <CardTitle className="text-2xl font-bold text-gray-800">{t("vocabulary.listVocabulary.title")}</CardTitle>
+                    <CardTitle className="text-2xl font-bold text-gray-800">
+                        {t("vocabulary.listVocabulary.title")}
+                    </CardTitle>
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -221,7 +237,11 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
                                                 {t("vocabulary.listVocabulary.columns.level")}
                                                 <span className="inline-block w-4 h-4">
                                                     {sortBy === "levelN" ? (
-                                                        sort === "asc" ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
+                                                        sort === "asc" ? (
+                                                            <ChevronUp className="w-4 h-4" />
+                                                        ) : (
+                                                            <ChevronDown className="w-4 h-4" />
+                                                        )
                                                     ) : (
                                                         <ChevronsUpDown className="w-4 h-4 text-gray-400" />
                                                     )}
@@ -243,16 +263,39 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {vocabularies?.results?.map((vocab: any) => (
+                                    {isError && (
+                                        <TableRow>
+                                            <TableCell colSpan={6} className="py-8 text-center text-error">
+                                                {t("vocabulary.listVocabulary.loadError")}
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                    {!isError && vocabularies?.results.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={6} className="py-8 text-center text-gray-500">
+                                                {t("vocabulary.listVocabulary.empty")}
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                    {vocabularies?.results.map((vocab) => (
                                         <TableRow key={vocab.id} className="border-gray-200 hover:bg-gray-50">
-                                            <TableCell className="font-semibold text-lg text-gray-800 w-40 whitespace-nowrap">{vocab.wordJp}</TableCell>
-                                            <TableCell className="text-gray-500 w-36 whitespace-nowrap">{vocab.reading}</TableCell>
+                                            <TableCell className="font-semibold text-lg text-gray-800 w-40 whitespace-nowrap">
+                                                {vocab.wordJp}
+                                            </TableCell>
+                                            <TableCell className="text-gray-500 w-36 whitespace-nowrap">
+                                                {vocab.reading}
+                                            </TableCell>
                                             <TableCell className="w-28 whitespace-nowrap">
                                                 {(() => {
-                                                    const typeName = (vocab?.wordType?.name as string | undefined) || "unknown";
-                                                    const label = t(`vocabulary.listVocabulary.wordTypes.${typeName}`, typeName);
+                                                    const typeName = vocab.wordType?.name || "unknown";
+                                                    const label = t(
+                                                        `vocabulary.listVocabulary.wordTypes.${typeName}`,
+                                                        typeName,
+                                                    );
                                                     return (
-                                                        <Badge className={getTypeBadgeColor(typeName) + " font-semibold"}>
+                                                        <Badge
+                                                            className={getTypeBadgeColor(typeName) + " font-semibold"}
+                                                        >
                                                             {label}
                                                         </Badge>
                                                     );
@@ -268,7 +311,7 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
                                                             variant="ghost"
                                                             size="icon"
                                                             className="h-8 w-8 text-blue-500 hover:bg-blue-100 rounded-full"
-                                                            onClick={() => handlePlayAudio(vocab.audioUrl)}
+                                                            onClick={() => handlePlayAudio(vocab.audioUrl!)}
                                                         >
                                                             <Volume2 className="h-4 w-4" />
                                                         </Button>
@@ -276,7 +319,11 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
                                                 </div>
                                             </TableCell>
                                             <TableCell className="text-right w-28">
-                                                <Button variant="ghost" size="icon" onClick={() => setVocabularyToEdit(vocab)}>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => setVocabularyToEdit(vocab)}
+                                                >
                                                     <Edit className="h-4 w-4" />
                                                 </Button>
                                                 <Button
@@ -313,12 +360,9 @@ const ListVocabulary = ({ isAddVocabularyDialogOpen, setIsAddVocabularyDialogOpe
                 vocabularyIdToDelete={vocabularyIdToDelete}
                 setVocabularyIdToDelete={setVocabularyIdToDelete}
             />
-            <UpdateVocabularyDialog
-                vocabulary={vocabularyToEdit}
-                onClose={() => setVocabularyToEdit(null)}
-            />
+            <UpdateVocabularyDialog vocabulary={vocabularyToEdit} onClose={() => setVocabularyToEdit(null)} />
         </Card>
-    )
-}
+    );
+};
 
-export default ListVocabulary
+export default ListVocabulary;

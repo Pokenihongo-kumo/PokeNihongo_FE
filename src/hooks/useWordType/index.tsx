@@ -4,8 +4,8 @@ import wordTypeService from "@services/wordType";
 
 /**
  * hanlde Vocabulary List
- * @param params 
- * @returns 
+ * @param params
+ * @returns
  */
 export const useWordTypeList = (params: IQueryRequest) => {
     const { page, limit, sortBy, sortOrder } = params;
@@ -15,5 +15,5 @@ export const useWordTypeList = (params: IQueryRequest) => {
         queryFn: () => wordTypeService.getAllWordTypes(params),
     });
 
-    return { data: data?.data?.data, isLoading, error };
+    return { data: data?.data, isLoading, error };
 };

@@ -336,6 +336,10 @@
                     "title": "Thanh toán đã bị hủy",
                     "description": "Giao dịch thanh toán đã bị hủy. Bạn có thể thử lại nếu muốn tiếp tục thanh toán."
                 },
+                "payment_pending": {
+                    "title": "Thanh toán đang được xử lý",
+                    "description": "Chúng tôi chưa nhận được xác nhận thanh toán từ PayOS. Nếu bạn đã thanh toán, gói sẽ được kích hoạt ngay khi có xác nhận; vui lòng kiểm tra lại sau ít phút."
+                },
                 "unknown": {
                     "title": "Lỗi không xác định",
                     "description": "Đã xảy ra lỗi không xác định trong quá trình thanh toán. Vui lòng thử lại hoặc liên hệ hỗ trợ."
@@ -993,6 +997,8 @@
             "title": "Danh sách từ vựng",
             "searchPlaceholder": "Tìm kiếm từ vựng...",
             "addNew": "Thêm mới",
+            "empty": "Không có từ vựng nào",
+            "loadError": "Không tải được danh sách từ vựng",
             "columns": {
                 "wordJp": "Tiếng Nhật",
                 "reading": "Cách đọc",
@@ -1063,6 +1069,7 @@
             "creating": "Đang tạo...",
             "create": "Tạo từ vựng",
             "createSuccess": "Tạo từ vựng thành công",
+            "meaningAdded": "Từ vựng đã tồn tại, đã thêm nghĩa mới",
             "validationErrors": "Lỗi xác thực",
             "validationError": "Có lỗi xác thực",
             "generalError": "Đã có lỗi xảy ra"
@@ -1074,6 +1081,8 @@
             "deleting": "Đang xóa..."
         },
         "deleteSuccess": "Xóa từ vựng thành công",
+        "updateSuccess": "Cập nhật từ vựng thành công",
+        "updateError": "Có lỗi xảy ra khi cập nhật từ vựng",
         "deleteError": "Có lỗi xảy ra khi xóa từ vựng",
         "kanji": {
             "title": "Quản lý Kanji",
